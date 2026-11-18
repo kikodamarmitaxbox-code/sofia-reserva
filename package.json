@@ -1,0 +1,8 @@
+{
+  "name": "sofia-reserva",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "discord.js": "^14.27.0" }
+}
