@@ -57,6 +57,7 @@ async function gemini(mensagens) {
 }
 
 async function responder(canalId, texto) {
+  if (estadoPC.somenteLocal !== false) return 'Estou no modo Lia e preciso que o PC esteja ligado para responder.';
   const h = historico.get(canalId) || [];
   h.push({ role: 'user', content: texto });
   const mensagens = [{ role: 'system', content: persona() }, ...h.slice(-12)];
@@ -141,7 +142,7 @@ http.createServer((req, res) => {
   const responderJson = (codigo, d) => { res.writeHead(codigo, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(d)); };
   if (req.method === 'GET') {
     // o cron-job.org bate aqui para o Space não dormir
-    return responderJson(200, { ok: true, pcLigado: Date.now() - ultimaBatida < SEM_PC_DEPOIS, reservaNoDiscord: Boolean(client) });
+    return responderJson(200, { ok: true, somenteLocal: estadoPC.somenteLocal !== false, pcLigado: Date.now() - ultimaBatida < SEM_PC_DEPOIS, reservaNoDiscord: Boolean(client) });
   }
   if (req.method !== 'POST' || req.url !== '/batida') return responderJson(404, { erro: 'não existe' });
   if (!senhaCerta(req)) return responderJson(401, { erro: 'senha errada' });
@@ -152,6 +153,7 @@ http.createServer((req, res) => {
       const d = JSON.parse(corpo || '{}');
       ultimaBatida = Date.now();
       estadoPC = {
+        somenteLocal: d.somenteLocal !== false,
         donoId: String(d.donoId || estadoPC.donoId || ''),
         memoria: Array.isArray(d.memoria) ? d.memoria.map(String).slice(0, 200) : estadoPC.memoria,
         lembretes: Array.isArray(d.lembretes) ? d.lembretes : estadoPC.lembretes
